@@ -14,7 +14,7 @@ const store = {
 /* ---------- News ---------- */
 const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
-function newsItem(item, heading) {
+function newsItem(item) {
   const translated = LANG === "en" && item.en;
   const { title, text, linkText } = translated ? item.en : item;
   const image = item.image || (item.art && drawArt(item.art));
@@ -22,11 +22,11 @@ function newsItem(item, heading) {
   return `<article class="news ${image ? "" : "no-image"}" id="${esc(item.id)}">
     ${image ? `<img src="${esc(image)}" alt="">` : ""}
     <div><small>${formatDate(item.date)}</small>
-      <div lang="${translated ? "en" : "pl"}"><${heading}>${esc(title)}${isNew ? `<span class="badge-new">${t("newBadge")}</span>` : ""}</${heading}>
+      <div lang="${translated ? "en" : "pl"}"><h2>${esc(title)}${isNew ? `<span class="badge-new">${t("newBadge")}</span>` : ""}</h2>
       <p class="body-text">${esc(text)}</p>${item.link ? `<p>${link(item.link, linkText || t("readMore"))}</p>` : ""}</div></div>
   </article>`;
 }
-const newsList = (items, heading = "h3") => items.map(item => newsItem(item, heading)).join("") || `<p class="inner">${t("noNews")}</p>`;
+const newsList = items => items.map(newsItem).join("") || `<p class="inner">${t("noNews")}</p>`;
 
 /* ---------- Filmweb posters ---------- */
 function poster(item) {
@@ -60,7 +60,7 @@ function renderLayout() {
   $("#header").innerHTML = `<header>${headerScene()}
     <div class="brand"><a href="index.html">${esc(CONFIG.name)}</a><p>${esc(CONFIG.tagline[LANG])}</p></div>
     <div class="lang" role="group" aria-label="${t("language")}">
-      <button lang="pl" aria-label="Polski" aria-pressed="${LANG === "pl"}">PL</button><button lang="en" aria-label="English" aria-pressed="${LANG === "en"}">EN</button></div></header>`;
+      <button lang="pl" aria-label="PL, Polski" aria-pressed="${LANG === "pl"}">PL</button><button lang="en" aria-label="EN, English" aria-pressed="${LANG === "en"}">EN</button></div></header>`;
   document.querySelectorAll(".lang button").forEach(button => { button.onclick = () => switchLanguage(button.lang); });
 
   $(".sidebar").innerHTML = `<nav aria-label="${t("menu")}"><ul>${PAGES.map(([id, href]) =>

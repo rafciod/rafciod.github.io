@@ -54,7 +54,7 @@ button[aria-pressed=true]{background:var(--yellow);color:var(--ink);border-color
 /* News */
 .news{padding:16px 14px;display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:start}.news+.news{border-top:2px dotted var(--line)}
 .news img,.portrait{display:block;width:100%;border:2px solid var(--navy);image-rendering:pixelated}
-.news h2,.news h3{font-size:16px;line-height:1.35;margin:2px 0 6px}.news small{color:#5c4a3a;font-size:13px}
+.news h2{font-size:16px;line-height:1.35;margin:2px 0 6px}.news small{color:#5c4a3a;font-size:13px}
 .badge-new{display:inline-block;background:var(--yellow);font-size:12px;font-weight:bold;line-height:1.5;padding:0 6px;margin-left:8px;animation:blink 1.2s steps(2,jump-none) 5}
 @keyframes blink{from{opacity:1}to{opacity:.15}}
 .portrait{max-width:280px;margin:0 auto 12px}
