@@ -1,5 +1,7 @@
 # rafciod.github.io
 
+[![CI](https://github.com/rafciod/rafciod.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/rafciod/rafciod.github.io/actions/workflows/ci.yml)
+
 Personal website styled after early-2000s web portals: beveled buttons, boxed columns and pixel art. Built with plain HTML, CSS and JavaScript, with no frameworks, runtime dependencies or build step. Tested with Playwright.
 
 **Live site:** https://rafciod.github.io ([English version](https://rafciod.github.io/?lang=en))
@@ -81,7 +83,7 @@ Screenshots depend on the operating system's fonts, so baselines are always crea
 
 ## Deployment
 
-GitHub Pages serves the `main` branch. Files listed in `_config.yml` stay in the repository but are not published.
+Every push and pull request runs the [CI workflow](.github/workflows/ci.yml): static checks, then all tests, one job per browser. A push to `main` is published to GitHub Pages only if everything passes, followed by a smoke test of the live site. For failed jobs, the Playwright report with traces is attached to the run.
 
 ## Notes
 

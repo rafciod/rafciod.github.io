@@ -1,2 +1,0 @@
-# Files that are part of the repository but not of the published site
-exclude: [tools, docs, tests, scripts, node_modules, PANEL.command, README.md, package.json, package-lock.json, playwright.config.ts, tsconfig.json, eslint.config.js]
