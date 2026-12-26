@@ -1,6 +1,6 @@
 # rafciod.github.io
 
-Personal website styled after early-2000s web portals: beveled buttons, boxed columns and pixel art. Built with plain HTML, CSS and JavaScript, with no frameworks, dependencies or build step.
+Personal website styled after early-2000s web portals: beveled buttons, boxed columns and pixel art. Built with plain HTML, CSS and JavaScript, with no frameworks, runtime dependencies or build step. Tested with Playwright.
 
 **Live site:** https://rafciod.github.io ([English version](https://rafciod.github.io/?lang=en))
 
@@ -26,6 +26,7 @@ Personal website styled after early-2000s web portals: beveled buttons, boxed co
 | `js/pixel-art.js` | Drawings, icons and the header scene |
 | `data/` | News and ratings, written by the admin panel |
 | `tools/` | Admin panel (Python standard library only) |
+| `tests/` | Playwright tests, fixtures and page objects |
 
 ## Running locally
 
@@ -44,6 +45,39 @@ To refresh the ratings without opening the panel:
 ```sh
 python3 tools/panel.py --fetch
 ```
+
+## Tests
+
+Requires Node.js 22.13+. Visual tests also need Docker.
+
+```sh
+npm ci
+npx playwright install
+npm test
+```
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | Content and browser tests in all browsers |
+| `npm run test:quick` | Content and browser tests in Chromium only |
+| `npm run test:ui` | Playwright UI mode, for writing and debugging tests |
+| `npm run test:visual` | Screenshot comparison in Docker |
+| `npm run test:visual:update` | Accepts the current look as the new baseline |
+| `npm run check` | Type checking, linting and formatting |
+
+What is covered:
+
+| Suite | Scope |
+| --- | --- |
+| `tests/e2e` | Language switch, navigation, news, projects, ratings and layout, including failures such as a GitHub outage or missing ratings |
+| `tests/accessibility` | Automated WCAG 2.2 AA checks with axe on every page, in both languages |
+| `tests/visual` | Screenshots of the main pages on desktop, tablet and phone |
+| `tests/content` | The real files in `data/`: complete news and ratings, existing links, matching translations |
+| `tests/smoke` | The live site after a deployment |
+
+Browser tests run in Chromium, Firefox and WebKit, plus emulated Android and iPhone. They use mocked data, mocked GitHub responses and a fixed clock, so results do not depend on published content or other servers. Any request to an unmocked server and any uncaught page error fails the test.
+
+Screenshots depend on the operating system's fonts, so baselines are always created in the Playwright Docker image that CI uses. Automated accessibility checks find only some problems and do not replace manual testing.
 
 ## Deployment
 
