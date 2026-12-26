@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/i18n.js"></script>
+</head>
+<body>
+<div id="site"><div class="column" style="padding:16px">
+  <section class="box tinted"><h1 id="form-title"></h1><form class="inner" id="news-form">
+    <label><span data-p="title"></span><input id="title" maxlength="120" required></label>
+    <label><span data-p="date"></span><input id="date" type="date" required></label>
+    <label><span data-p="text"></span><textarea id="text" rows="6" required></textarea></label>
+    <label><span data-p="image"></span><input id="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+    <label id="remove-image-row" hidden><input type="checkbox" id="removeImage" style="display:inline;width:auto"> <span data-p="removeImage"></span></label>
+    <label><span data-p="link"></span><input id="link" placeholder="https://"></label>
+    <label><span data-p="linkText"></span><input id="linkText" maxlength="60"></label>
+    <details id="english" style="margin-bottom:12px"><summary data-p="english"></summary>
+      <label><span data-p="titleEn"></span><input id="titleEn" maxlength="120" lang="en"></label>
+      <label><span data-p="textEn"></span><textarea id="textEn" rows="6" lang="en"></textarea></label>
+      <label><span data-p="linkTextEn"></span><input id="linkTextEn" maxlength="60" lang="en"></label></details>
+    <button data-p="save"></button> <button type="button" id="cancel" data-p="cancel" hidden></button> <span id="news-status" aria-live="polite"></span>
+  </form></section>
+  <section class="box"><h2 data-p="news"></h2><div id="news-list"></div></section>
+  <section class="box"><h2>Filmweb</h2><form class="inner" id="ratings-form">
+    <label><span data-p="user"></span><input id="user" required></label>
+    <button id="fetch" data-p="fetch"></button> <span id="ratings-status" aria-live="polite"></span></form></section>
+  <section class="box tinted"><h2 data-p="publishing"></h2><div class="inner"><p data-p="publishHint"></p>
+    <p><button id="publish" data-p="publish"></button> <span id="publish-status" aria-live="polite"></span></p>
+    <p><a href="index.html" target="_blank" data-p="preview"></a>, <a href="https://rafciod.github.io" target="_blank" data-p="live"></a></p></div></section>
+</div></div>
+<script src="data/news.js"></script>
+<script src="data/ratings.js"></script>
+<script>
+const PANEL_STRINGS = {
+  pl: {
+    newItem: "Nowa aktualność", editItem: "Edycja aktualności", title: "Tytuł", date: "Data", text: "Treść", image: "Obrazek (nieobowiązkowy)", removeImage: "usuń obecny obrazek",
+    link: "Link (nieobowiązkowy)", linkText: "Tekst linku", english: "Wersja angielska (nieobowiązkowa)", titleEn: "Tytuł po angielsku", textEn: "Treść po angielsku", linkTextEn: "Tekst linku po angielsku",
+    save: "Zapisz", cancel: "Anuluj edycję", saved: "Zapisano.", news: "Aktualności", edit: "Edytuj", remove: "Usuń", confirmRemove: "Usunąć:", empty: "Brak aktualności.",
+    user: "Nick na Filmwebie", fetch: "Pobierz oceny", fetching: "Pobieram, to potrwa chwilę...", fetched: "Ostatnio pobrano", movies: "filmy", series: "seriale", games: "gry",
+    publishing: "Publikacja", publishHint: "Zmiany z panelu są na razie tylko na tym komputerze. Ten przycisk wysyła je do internetu.", publish: "Opublikuj", sending: "Wysyłam...", sent: "Wysłane. Zmiany będą widoczne za kilka minut.", nothingNew: "Nie było nowych zmian.", preview: "Podgląd na komputerze", live: "strona w internecie",
+    errors: { offline: "Panel nie odpowiada. Uruchom go ponownie plikiem PANEL.command.", unknown: "Coś poszło nie tak. Odśwież tę kartę i spróbuj ponownie.", missing_text: "Tytuł i treść są wymagane.", incomplete_english: "Wersja angielska musi mieć i tytuł, i treść.", bad_date: "Nieprawidłowa data.", bad_link: "Link musi zaczynać się od https:// albo być nazwą podstrony.", bad_image: "Obrazek musi być w formacie PNG, JPG, GIF albo WebP.", too_large: "Obrazek jest za duży (limit to około 10 MB).", filmweb_no_user: "Wpisz nick z Filmwebu.", filmweb_unknown_user: "Nie ma na Filmwebie konta:", filmweb_down: "Filmweb nie odpowiada albo zmienił adresy. Stare dane zostały bez zmian.", publish_timeout: "GitHub nie odpowiada. Spróbuj ponownie za chwilę.", publish_failed: "Nie udało się opublikować. Git:" },
+  },
+  en: {
+    newItem: "New item", editItem: "Edit item", title: "Title (Polish)", date: "Date", text: "Text (Polish)", image: "Image (optional)", removeImage: "remove the current image",
+    link: "Link (optional)", linkText: "Link text (Polish)", english: "English version (optional)", titleEn: "Title in English", textEn: "Text in English", linkTextEn: "Link text in English",
+    save: "Save", cancel: "Cancel editing", saved: "Saved.", news: "News", edit: "Edit", remove: "Delete", confirmRemove: "Delete:", empty: "No news yet.",
+    user: "Filmweb username", fetch: "Fetch ratings", fetching: "Fetching, this takes a moment...", fetched: "Last fetched", movies: "movies", series: "series", games: "games",
+    publishing: "Publishing", publishHint: "Changes made here are only on this computer. This button sends them to the internet.", publish: "Publish", sending: "Sending...", sent: "Sent. Changes will be visible in a few minutes.", nothingNew: "There was nothing new to publish.", preview: "Local preview", live: "live site",
+    errors: { offline: "The panel is not responding. Start it again with PANEL.command.", unknown: "Something went wrong. Refresh this tab and try again.", missing_text: "Title and text are required.", incomplete_english: "The English version needs both a title and a text.", bad_date: "Invalid date.", bad_link: "The link must start with https:// or be the name of a page.", bad_image: "The image must be PNG, JPG, GIF or WebP.", too_large: "The image is too large (the limit is about 10 MB).", filmweb_no_user: "Enter a Filmweb username.", filmweb_unknown_user: "There is no Filmweb account named:", filmweb_down: "Filmweb is not responding or has changed its API. The old data was kept.", publish_timeout: "GitHub is not responding. Try again in a moment.", publish_failed: "Publishing failed. Git:" },
+  },
+};
+const p = PANEL_STRINGS[LANG];
+const $ = selector => document.querySelector(selector);
+const FIELDS = ["title", "date", "text", "link", "linkText"];
+const ENGLISH_FIELDS = { titleEn: "title", textEn: "text", linkTextEn: "linkText" };
+let news = NEWS, editing = null;
+
+document.querySelectorAll("[data-p]").forEach(el => { el.textContent = p[el.dataset.p]; });
+
+async function api(path, data = {}) {
+  let response;
+  try {
+    response = await fetch(`/api/${path}`, { method: "POST", headers: { "X-Token": "%TOKEN%", "Content-Type": "application/json" }, body: JSON.stringify(data) });
+  } catch { throw new Error(p.errors.offline); }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`${p.errors[result.error] || p.errors.unknown} ${result.detail || ""}`.trim());
+  return result;
+}
+
+/** Runs an action with its button disabled and reports the outcome next to it. */
+async function run(button, status, busyText, action) {
+  button.disabled = true;
+  status.textContent = busyText;
+  try { status.textContent = await action(); } catch (error) { status.textContent = error.message; }
+  button.disabled = false;
+}
+
+const today = () => { const now = new Date(); return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const readFile = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error(p.errors.bad_image));
+  reader.readAsDataURL(file);
+});
+
+function edit(item) {
+  editing = item ? item.id : null;
+  $("#news-form").reset();
+  FIELDS.forEach(field => { $(`#${field}`).value = item?.[field] || ""; });
+  Object.entries(ENGLISH_FIELDS).forEach(([id, field]) => { $(`#${id}`).value = item?.en?.[field] || ""; });
+  if (!item) $("#date").value = today();
+  $("#english").open = Boolean(item?.en);
+  $("#form-title").textContent = item ? p.editItem : p.newItem;
+  $("#cancel").hidden = !item;
+  $("#remove-image-row").hidden = !(item?.image || item?.art);
+  $("#news-status").textContent = "";
+  if (item) scrollTo(0, 0);
+}
+
+async function remove(item) {
+  if (!confirm(`${p.confirmRemove} ${item.title}?`)) return;
+  try {
+    news = await api("news/delete", { id: item.id });
+    if (editing === item.id) edit(null);
+    renderNews();
+  } catch (error) { alert(error.message); }
+}
+
+function renderNews() {
+  $("#news-list").replaceChildren(...news.map(item => {
+    const entry = document.createElement("div"), title = document.createElement("b"), date = document.createElement("small"), actions = document.createElement("p");
+    entry.className = "entry";
+    title.textContent = item.title;
+    date.textContent = ` ${item.date}${item.en ? ", PL + EN" : ", PL"}`;
+    for (const [label, action] of [[p.edit, edit], [p.remove, remove]]) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.style.marginRight = "6px";
+      button.onclick = () => action(item);
+      actions.append(button);
+    }
+    entry.append(title, date, actions);
+    return entry;
+  }));
+  if (!news.length) $("#news-list").innerHTML = `<p class="inner">${p.empty}</p>`;
+}
+
+$("#cancel").onclick = () => edit(null);
+$("#news-form").onsubmit = event => {
+  event.preventDefault();
+  run(event.submitter || $("#news-form button"), $("#news-status"), "", async () => {
+    const data = { id: editing, removeImage: $("#removeImage").checked };
+    [...FIELDS, ...Object.keys(ENGLISH_FIELDS)].forEach(field => { data[field] = $(`#${field}`).value; });
+    if ($("#image").files[0]) data.upload = await readFile($("#image").files[0]);
+    news = await api("news/save", data);
+    edit(null);
+    renderNews();
+    return p.saved;
+  });
+};
+
+const ratingsSummary = ratings => ratings.fetchedAt
+  ? `${p.fetched} ${new Date(ratings.fetchedAt).toLocaleString(LOCALE)}: ${["movies", "series", "games"].map(key => `${p[key]} ${ratings[key].length}`).join(", ")}.` : "";
+$("#user").value = RATINGS.user || "";
+$("#ratings-status").textContent = ratingsSummary(RATINGS);
+$("#ratings-form").onsubmit = event => {
+  event.preventDefault();
+  run($("#fetch"), $("#ratings-status"), p.fetching, async () => ratingsSummary(await api("ratings", { user: $("#user").value })));
+};
+$("#publish").onclick = () => run($("#publish"), $("#publish-status"), p.sending, async () => (await api("publish")).published ? p.sent : p.nothingNew);
+
+edit(null);
+renderNews();
+</script>
+</body>
+</html>
