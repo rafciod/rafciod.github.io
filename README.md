@@ -1,0 +1,55 @@
+# rafciod.github.io
+
+Personal website styled after early-2000s web portals: beveled buttons, boxed columns and pixel art. Built with plain HTML, CSS and JavaScript, with no frameworks, dependencies or build step.
+
+**Live site:** https://rafciod.github.io ([English version](https://rafciod.github.io/?lang=en))
+
+![About page in English](docs/screenshot.png)
+
+## Features
+
+- **Two languages.** Polish by default, English via the PL/EN switch or `?lang=en`. The choice is remembered.
+- **Projects from GitHub.** Public repositories and their READMEs are loaded from the GitHub API in the browser and cached for an hour.
+- **Ratings from Filmweb.** Latest movie, series and game ratings with posters.
+- **News.** Items are added in a local admin panel, optionally with an image and an English version.
+- **Pixel art drawn in code.** The portrait, icons and header are blocks painted on a grid, not image files.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `*.html` | Pages: home, about, projects, games and movies, news archive |
+| `css/style.css` | All styles; the color palette is at the top |
+| `js/config.js` | Name, tagline, email and GitHub username |
+| `js/i18n.js` | Language detection and interface translations |
+| `js/site.js` | Shared layout, news and poster rendering |
+| `js/pixel-art.js` | Drawings, icons and the header scene |
+| `data/` | News and ratings, written by the admin panel |
+| `tools/` | Admin panel (Python standard library only) |
+
+## Running locally
+
+Open `index.html` in a browser. No server is needed.
+
+To manage content, start the admin panel (Python 3.9+), or double-click `PANEL.command` on macOS:
+
+```sh
+python3 tools/panel.py
+```
+
+The panel runs at `http://127.0.0.1:8123/panel` and is only available on your computer. It can add, edit and delete news, fetch ratings and publish changes by pushing to `main`.
+
+To refresh the ratings without opening the panel:
+
+```sh
+python3 tools/panel.py --fetch
+```
+
+## Deployment
+
+GitHub Pages serves the `main` branch. Files listed in `_config.yml` stay in the repository but are not published.
+
+## Notes
+
+- Filmweb has no official public API. The panel uses undocumented endpoints that may change; if a request fails, the previously saved ratings are kept.
+- The site was generated with [Claude](https://claude.com/claude-code).
